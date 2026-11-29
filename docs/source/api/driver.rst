@@ -8,6 +8,11 @@ coyote_driver.h
    :project: docs-driver
 
 
+coyote_nvme.h
+------------------------------------
+.. doxygenfile:: coyote_nvme.h
+   :project: docs-driver
+
 coyote_setup.h
 ------------------------------------
 .. doxygenfile:: coyote_setup.h 

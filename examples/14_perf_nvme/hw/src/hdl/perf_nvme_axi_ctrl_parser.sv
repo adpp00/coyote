@@ -33,22 +33,23 @@ import lynxTypes::*;
  * Register Map (AXIL_DATA_BITS-wide registers, byte offset = index * AXIL_DATA_BITS/8):
  *   0 (W1S) : CTRL            - bit0=READ, bit1=WRITE (self-clearing after one cycle)
  *   1 (RO)  : SENT            - Total NVMe SQ commands issued across all active devices
- *   2 (RO)  : DONE            - Total NVMe completions received across all active devices
+ *   2 (RO)  : DONE            - Total NVMe completions and rejections across all active devices
  *   3 (RO)  : TIMER           - Clock cycles since go pulse (max across active devices)
- *   4 (WR)  : VADDR           - Card memory base address shared by all devices
+ *   4 (WR)  : VADDR           - Buffer base address shared by all devices
  *   5 (WR)  : CHUNK_SIZE      - Bytes per NVMe command
  *   6 (WR)  : N_REPS          - Number of NVMe commands per device
  *   7 (WR)  : LBA             - Starting LBA byte offset (shared)
  *   8 (WR)  : DEV_MASK        - Bitmask of active NVMe devices (e.g., 0x000F for 4 devices)
  *   9 (WR)  : NSID            - Namespace ID (shared)
  *  10 (WR)  : MAX_OUTSTANDING - Max concurrent NVMe commands per device
- *  11 (RO)  : ERROR           - Last NVMe command response error code (0x0000 on success)
+ *  11 (RO)  : ERROR           - Last local error, or {1, NVMe status} (0x0000 on success)
+ *  12 (WR)  : PID             - Coyote thread ID of the buffer
  *
  * @param[in] aclk Clock signal
  * @param[in] aresetn Active low reset signal
  * @param[in/out] axi_ctrl AXI-Lite control signal, from/to the host via PCIe and XDMA / QDMA
  * @param[out] bench_ctrl Bit0=start READ benchmark, bit1=start WRITE benchmark
- * @param[out] bench_vaddr Card memory base virtual address
+ * @param[out] bench_vaddr Buffer base virtual address
  * @param[out] bench_chunk_size Per-command transfer size in bytes
  * @param[out] bench_n_reps Number of commands to issue per device
  * @param[out] bench_lba Starting LBA byte offset
@@ -59,7 +60,7 @@ import lynxTypes::*;
  * @param[in] bench_sent Total commands issued so far
  * @param[in] bench_done Total completions received so far
  * @param[in] bench_timer Clock cycles since go pulse
- * @param[in] last_error Last error code observed on cq_rsp; sticky until next go pulse
+ * @param[in] last_error Last local error, or {1, NVMe status}; sticky until next go pulse
  */
 module perf_nvme_axi_ctrl_parser (
     input  logic                        aclk,

@@ -328,6 +328,9 @@ always_ff @(posedge aclk) begin
     else if (go_pulse)                                           last_error <= '0;
     else if (s_nvme_cq_rsp.valid && s_nvme_cq_rsp.ready && s_nvme_cq_rsp.data[NVME_RSP_ERROR_BITS-1:0] != 0)
         last_error <= 16'(s_nvme_cq_rsp.data[NVME_RSP_ERROR_BITS-1:0]);
+    // NVMe completion error: {1, status}
+    else if (s_nvme_cpl.valid && s_nvme_cpl.ready && s_nvme_cpl.data.status != 0)
+        last_error <= {1'b1, s_nvme_cpl.data.status};
 end
 
 ///////////////////////////////////////
