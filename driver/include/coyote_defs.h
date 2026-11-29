@@ -655,7 +655,7 @@ struct vfpga_cnfg_regs {
 
 /**
  * @brief NVMe FPGA config registers; see nvme_cnfg_slave.sv for more details and register layout
- * Mapped at SHELL BAR + FPGA_NVME_CNFG_OFFS (0x8000); single instance shared by all regions
+ * Mapped at SHELL BAR + FPGA_NVME_CNFG_OFFS (0x4000); single instance shared by all regions
  * Used to push per-device info (LBA format, doorbell address, etc) and per-region LBA permissions to the FPGA
  */
 struct nvme_fpga_cnfg_regs {
@@ -671,7 +671,7 @@ struct nvme_fpga_cnfg_regs {
     uint64_t perm_dev_id;           // 0x48
     uint64_t perm_lba_offset;       // 0x50
     uint64_t perm_lba_size;         // 0x58
-    uint64_t perm_valid;            // 0x60 - W1S: bit[0]=commit permission
+    uint64_t perm_valid;            // 0x60 - W1S: bit[0]=commit permission, bit[1]=revoke permission
     /* The following registers exist only for PL-connected NVMe bitstreams. */
     uint64_t pl_status;             // 0x68 - read-only setup/readiness status
     uint64_t pl_nsid;               // 0x70 - read-only discovered namespace ID
@@ -1204,7 +1204,7 @@ struct reconfig_dev {
 /**
  * @brief Per-NVMe-SSD context; abstracts a single NVMe device claimed by the Coyote driver
  *
- * The driver takes over the NVMe device via PCI sysfs (driver_override), sets up an admin queue
+ * The driver takes over an NVMe device not bound to any driver, sets up an admin queue
  * via DMA-coherent buffers, enables the controller, identifies the namespace and creates an
  * I/O queue whose SQ/CQ memory lives in FPGA BRAM (so the SSD DMAs SQEs and CQEs to/from FPGA).
  * One nvme_dev_ctx exists per active NVMe device (up to MAX_NVME_DEVICES).
@@ -1239,6 +1239,9 @@ struct nvme_dev_ctx {
     /// Doorbell stride in bytes (from NVMe CAP register)
     uint32_t        db_stride;
 
+    /// CC.EN to CSTS.RDY timeout in ms (from CAP.TO)
+    uint32_t        cap_timeout_ms;
+
     /// Active namespace identified during init
     uint32_t        nsid;
     uint32_t        lba_size;
@@ -1257,8 +1260,7 @@ struct nvme_device_state {
     uint32_t dev_id;
     char     bdf[16];
     uint32_t nsid;
-    uint64_t next_free_lba;
-    uint16_t io_qid;                    /// NVMe I/O queue ID (1 + dev_id)
+    uint16_t io_qid;                    /// NVMe I/O queue ID
     uint64_t io_sq_phys;
     uint64_t io_cq_phys;
     bool     active;
@@ -1285,12 +1287,13 @@ struct nvme_manager {
 };
 
 /**
- * @brief NVMe initialization IOCTL request/response; passed to IOCTL_NVME_INIT
+ * @brief NVMe initialization IOCTL request/response; passed to IOCTL_NVME_INIT and IOCTL_NVME_IS_REGISTERED
  *
  * Input fields: bdf, nsid, size (requested byte range in the namespace).
  * For PL-connected NVMe, bdf is ignored and the current single-device
  * contract fixes nsid to 1.
- * Output fields: result, dev_id, lba_size, nsze, lba_offset, lba_count, doorbell addresses, mdts
+ * Output fields: result, dev_id, lba_size, nsze, lba_offset, lba_count, doorbell addresses, mdts, queue_depth
+ * IOCTL_NVME_IS_REGISTERED: result = -ENOENT if not registered
  */
 struct nvme_init_ioctl {
     // Input
@@ -1308,6 +1311,7 @@ struct nvme_init_ioctl {
     uint64_t sq_doorbell_addr;
     uint64_t cq_doorbell_addr;
     uint32_t mdts;
+    uint32_t queue_depth;
 } __packed;
 
 /// Placeholder for an empty kobject, used to avoid NULL pointer dereferences when removing the sysfs

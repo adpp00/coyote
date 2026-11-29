@@ -103,7 +103,7 @@ namespace coyote {
 // Claim an NVMe SSD, set up admin/I/O queues and allocate an LBA range for this region
 #define IOCTL_NVME_INIT                     _IOWR('F', 20, unsigned long)
 
-// Release the LBA range previously allocated to this region
+// Release this region's permission and LBA range on an NVMe device
 #define IOCTL_NVME_CLOSE                    _IOW('F', 21, unsigned long)
 
 // Test whether an NVMe device matching the given identifier is already registered to this region
@@ -307,7 +307,7 @@ struct nvmeInitIoctl {
     // Input
     char     bdf[16];                       /**< PCI BDF for HOST; ignored for PL-connected NVMe */
     uint32_t nsid;                          /**< Namespace for HOST; PL currently requires namespace 1 */
-    uint64_t size;                          /**< Requested allocation size, bytes */
+    uint64_t size;                          /**< Requested allocation size, bytes; IOCTL_NVME_INIT only */
 
     // Output
     int32_t  result;                        /**< 0 on success, negative errno otherwise */
@@ -319,6 +319,7 @@ struct nvmeInitIoctl {
     uint64_t sq_doorbell_addr;
     uint64_t cq_doorbell_addr;
     uint32_t mdts;                          /**< Maximum data transfer size, bytes */
+    uint32_t queue_depth;                   /**< I/O queue entries (NVME_QUEUE_DEPTH) */
 } __attribute__((packed));
 
 // Default port for remote connections
