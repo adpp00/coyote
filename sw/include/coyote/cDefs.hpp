@@ -296,7 +296,6 @@ constexpr unsigned long const STRM_CARD = 0;
 constexpr unsigned long const STRM_HOST = 1;
 constexpr unsigned long const STRM_RDMA = 2;
 constexpr unsigned long const STRM_TCP = 3;
-constexpr unsigned long const STRM_NVME = 4;
 
 // Maximum number of NVMe SSDs that can be claimed by the FPGA; matches the driver-side MAX_NVME_DEVICES
 constexpr int const MAX_NVME_DEVICES = 16;

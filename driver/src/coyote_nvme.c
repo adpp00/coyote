@@ -72,6 +72,7 @@
 #define NVME_SQ_SIZE        0x4000UL
 #define NVME_CQ_BASE        0x04020000UL    /* CQ BRAM, 4 KB per device */
 #define NVME_CQ_SIZE        0x1000UL
+#define NVME_CARD_WIN_END   0x400000000ULL  /* End of the card memory window, 16 GB BAR */
 
 /* Default admin command timeout, in milliseconds */
 #define NVME_ADMIN_TIMEOUT_MS   2000
@@ -1081,6 +1082,9 @@ long vfpga_nvme_init(struct vfpga_dev *device, struct nvme_init_ioctl *req) {
             ds->ctx.db_iova      = ds->ctx.bar0_phys;
             ds->ctx.db_iova_size = 0;
         }
+
+        /* Card memory reachable through the FPGA BAR */
+        cnfg->card_window = (ds->ctx.iova_size >= NVME_CARD_WIN_END) ? 1 : 0;
 
         /* Push device info to FPGA; the FPGA stamps this base into PRP entries,
          * so it must be the IOVA seen by the NVMe device, not the raw FPGA BAR PA. */

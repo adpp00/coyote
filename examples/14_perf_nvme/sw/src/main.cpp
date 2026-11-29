@@ -57,7 +57,8 @@ enum class BenchmarkRegisters : uint32_t {
     DEV_MASK_REG        = 8,    // WR: per-device participation mask
     NSID_REG            = 9,    // WR: NVMe namespace ID
     MAX_OUTSTANDING_REG = 10,   // WR: max in-flight commands per device
-    ERROR_REG           = 11    // RO: last error code on cq_rsp (sticky until next CTRL pulse)
+    ERROR_REG           = 11,   // RO: last error code on cq_rsp (sticky until next CTRL pulse)
+    PID_REG             = 12    // WR: Coyote thread ID of the buffer
 };
 
 // 01 written to CTRL_REG starts a read operation and 10 written to CTRL starts a write
@@ -119,6 +120,7 @@ static void run_bench(
     coyote_thread.setCSR(dev_mask,                         static_cast<uint32_t>(BenchmarkRegisters::DEV_MASK_REG));
     coyote_thread.setCSR(DEFAULT_NSID,                     static_cast<uint32_t>(BenchmarkRegisters::NSID_REG));
     coyote_thread.setCSR(max_outstanding,                  static_cast<uint32_t>(BenchmarkRegisters::MAX_OUTSTANDING_REG));
+    coyote_thread.setCSR(coyote_thread.getCtid(),          static_cast<uint32_t>(BenchmarkRegisters::PID_REG));
     coyote_thread.setCSR(static_cast<uint64_t>(oper),      static_cast<uint32_t>(BenchmarkRegisters::CTRL_REG));
 
     while (coyote_thread.getCSR(static_cast<uint32_t>(BenchmarkRegisters::DONE_REG)) < expected) {}

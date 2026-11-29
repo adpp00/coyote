@@ -345,7 +345,7 @@ extern bool en_hmm;
 #define TLB_VADDR_RANGE 48
 #define TLB_PADDR_RANGE 44
 #define PID_SIZE 6
-#define STRM_SIZE 3
+#define STRM_SIZE 2
 #define MAX_N_MAP_PAGES 256  
 #define MAX_N_MAP_HUGE_PAGES 256
 #define MAX_N_REGIONS 16
@@ -497,6 +497,8 @@ enum coyote_nvme_type {
 // Streaming flags, analogous to the definition in the software; HOST = 1, CARD = 0
 #define CARD_ACCESS 0
 #define HOST_ACCESS 1
+// NVMe PRP page faults (STRM_NVME_PF)
+#define NVME_ACCESS 2
 
 //////////////////////////////////////////////
 //              REGISTERS MAPS             //
@@ -658,7 +660,7 @@ struct vfpga_cnfg_regs {
  */
 struct nvme_fpga_cnfg_regs {
     uint64_t fpga_bar_base;         // 0x00
-    uint64_t reserved_0;            // 0x08
+    uint64_t card_window;           // 0x08 - bit[0]=card memory reachable through the FPGA BAR
     uint64_t dev_id;                // 0x10
     uint64_t nsid;                  // 0x18
     uint64_t lbaf;                  // 0x20

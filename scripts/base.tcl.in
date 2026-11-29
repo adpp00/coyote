@@ -106,6 +106,7 @@ set cfg(nvme_num_devices)       ${NVME_NUM_DEVICES}
 set cfg(nvme_type)              ${NVME_TYPE}
 set cfg(en_nvme_host)           ${EN_NVME_HOST}
 set cfg(en_nvme_pl)             ${EN_NVME_PL}
+set cfg(en_nvme_card)           ${EN_NVME_CARD}
 set cfg(en_host_networking)     ${EN_HOST_NETWORKING}
 set cfg(en_sniffer)             ${EN_SNIFFER}
 set cfg(sniffer_vfpga_id)       ${SNIFFER_VFPGA_ID}

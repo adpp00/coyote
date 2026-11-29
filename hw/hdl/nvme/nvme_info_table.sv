@@ -282,8 +282,9 @@ module nvme_info_table #(
                          !perm_table[s_tbl_req.data.region_id][s_tbl_req.data.dev_id].valid) begin
                     rsp_N.error = NVME_PERMISSION_DENIED;
                 end
-                // Permission check: offset + len within allowed range?
-                else if ((s_tbl_req.data.naddr + s_tbl_req.data.len) >
+                // Permission check: non-empty and within allowed range?
+                else if (s_tbl_req.data.len == '0 ||
+                         (s_tbl_req.data.naddr + s_tbl_req.data.len) >
                          perm_table[s_tbl_req.data.region_id][s_tbl_req.data.dev_id].lba_size) begin
                     rsp_N.error = NVME_PERMISSION_DENIED;
                 end
@@ -348,7 +349,7 @@ module nvme_info_table #(
                      s_perm_update.data.dev_id < MAX_NVME_DEVICES && s_perm_update.data.region_id < N_REGIONS) begin
                 perm_table[s_perm_update.data.region_id][s_perm_update.data.dev_id].lba_offset <= s_perm_update.data.lba_offset;
                 perm_table[s_perm_update.data.region_id][s_perm_update.data.dev_id].lba_size   <= s_perm_update.data.lba_size;
-                perm_table[s_perm_update.data.region_id][s_perm_update.data.dev_id].valid      <= 1'b1;
+                perm_table[s_perm_update.data.region_id][s_perm_update.data.dev_id].valid      <= s_perm_update.data.valid;
             end
             if (allocate) rsp_cid_C <= candidate_cid_C;
         end

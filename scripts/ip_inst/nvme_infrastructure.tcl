@@ -69,9 +69,9 @@ set_property -dict [list CONFIG.DATA_WIDTH {128} CONFIG.SINGLE_PORT_BRAM {1} CON
 
 # These legacy ILA 6.2 definitions are not available for the V80 part. Their
 # corresponding RTL instantiations are all disabled by default, so omit the IP
-# definitions only for the PL-connected flow. The existing UltraScale+/HOST
+# definitions on the V80. The existing UltraScale+/HOST
 # project continues to create exactly the same optional debug cores as before.
-if {$cfg(en_nvme_host) eq 1} {
+if {$cfg(en_nvme_host) eq 1 && $cfg(fpga_arch) eq "ultrascale_plus"} {
 
 create_ip -name ila -vendor xilinx.com -library ip -version 6.2 -module_name ila_nvme_top
 set_property -dict [list \

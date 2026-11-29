@@ -55,10 +55,10 @@ proc cr_bd_design_ctrl { parentCell } {
 
   set axi_main [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:aximm_rtl:1.0 axi_main ]
   set_property -dict [list \
-    CONFIG.MAX_BURST_LENGTH {64} \
+    CONFIG.MAX_BURST_LENGTH {16} \
     CONFIG.ID_WIDTH {6} \
-    CONFIG.NUM_WRITE_OUTSTANDING {16} \
-    CONFIG.NUM_READ_OUTSTANDING {16} \
+    CONFIG.NUM_WRITE_OUTSTANDING {8} \
+    CONFIG.NUM_READ_OUTSTANDING {8} \
     CONFIG.SUPPORTS_NARROW_BURST {0} \
     CONFIG.ADDR_WIDTH {64} \
     CONFIG.PROTOCOL {AXI4} \
@@ -66,6 +66,11 @@ proc cr_bd_design_ctrl { parentCell } {
     CONFIG.NUM_READ_THREADS {2} \
     CONFIG.NUM_WRITE_THREADS {2} \
   ] $axi_main
+
+  # NVMe P2P bursts
+  if {$cnfg(en_nvme_host) eq 1} {
+    set_property -dict [list CONFIG.MAX_BURST_LENGTH {64} CONFIG.NUM_WRITE_OUTSTANDING {16} CONFIG.NUM_READ_OUTSTANDING {16}] $axi_main
+  }
 
   # Dynamic control
   for {set i 0}  {$i < $cnfg(n_reg)} {incr i} {    
@@ -119,7 +124,7 @@ proc cr_bd_design_ctrl { parentCell } {
       CONFIG.HAS_BRESP {1} CONFIG.HAS_BURST {1} CONFIG.HAS_CACHE {1} CONFIG.HAS_LOCK {1} CONFIG.HAS_PROT {1} \
       CONFIG.HAS_RRESP {1} CONFIG.HAS_WSTRB {1} CONFIG.NUM_READ_OUTSTANDING {8} CONFIG.NUM_WRITE_OUTSTANDING {8} ] $axi_nvme_cq
 
-    if {$cnfg(en_mem) eq 1} {
+    if {$cnfg(en_nvme_card) eq 1} {
       # axi_card_mem: HBM direct port for SSD P2P (top HBM channel)
       set axi_card_mem [create_bd_intf_port -mode Master -vlnv xilinx.com:interface:aximm_rtl:1.0 axi_card_mem]
       set_property -dict [list \
@@ -166,7 +171,7 @@ proc cr_bd_design_ctrl { parentCell } {
             }
             if {$cnfg(en_nvme_host) eq 1} {
                 append cmd ":axi_nvme_prp:axi_nvme_sq:axi_nvme_cq"
-                if {$cnfg(en_mem) eq 1} {
+                if {$cnfg(en_nvme_card) eq 1} {
                     append cmd ":axi_card_mem"
                 }
             }
@@ -209,7 +214,7 @@ set_property CONFIG.POLARITY ACTIVE_HIGH [get_bd_ports sys_reset]
      # Create instance: axi_interconnect_0, and set properties
   if {$cnfg(en_nvme_host) eq 1} {
     set nvme_mi 3
-    if {$cnfg(en_mem) eq 1} {
+    if {$cnfg(en_nvme_card) eq 1} {
       incr nvme_mi
     }
   } else {
@@ -300,7 +305,7 @@ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 proc_sys_reset_u
       set nvme_mi_base [expr {$cnfg(n_reg) + 1}]
     }
     set nvme_master_list [list 0 axi_nvme_prp 1 axi_nvme_sq 2 axi_nvme_cq]
-    if {$cnfg(en_mem) eq 1} {
+    if {$cnfg(en_nvme_card) eq 1} {
       lappend nvme_master_list 3 axi_card_mem
     }
     foreach {nvme_off nvme_port} $nvme_master_list {
@@ -378,7 +383,7 @@ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 proc_sys_reset_u
     create_bd_addr_seg -range 0x00010000 -offset 0x04020000 [get_bd_addr_spaces /axi_main] [get_bd_addr_segs axi_nvme_cq/Reg]   SEG_axi_nvme_cq_Reg
     create_bd_addr_seg -range 0x01000000 -offset 0x05000000 [get_bd_addr_spaces /axi_main] [get_bd_addr_segs axi_nvme_prp/Reg]  SEG_axi_nvme_prp_Reg
 
-    if {$cnfg(en_mem) eq 1} {
+    if {$cnfg(en_nvme_card) eq 1} {
       # axi_card_mem: 256MB..16GB in power-of-two aligned segments
       create_bd_addr_seg -range 0x10000000  -offset 0x10000000  [get_bd_addr_spaces /axi_main] [get_bd_addr_segs axi_card_mem/Reg] SEG_axi_card_mem_256M
       create_bd_addr_seg -range 0x20000000  -offset 0x20000000  [get_bd_addr_spaces /axi_main] [get_bd_addr_segs axi_card_mem/Reg] SEG_axi_card_mem_512M
