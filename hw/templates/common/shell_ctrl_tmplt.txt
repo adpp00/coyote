@@ -48,9 +48,6 @@ module shell_ctrl_cc (
     AXI4.m              axi_nvme_prp,
     AXI4.m              axi_nvme_sq,
     AXI4.m              axi_nvme_cq,
-    {% if cnfg.en_nvme_card %}
-    AXI4.m              axi_card_mem,
-    {% endif %}
 {% endif %}
 
 {% if cnfg.fpga_arch == 'versal' and not cnfg.en_pr %}
@@ -315,47 +312,6 @@ design_ctrl inst_design_ctrl (
     .axi_nvme_cq_wready(axi_nvme_cq.wready),
     .axi_nvme_cq_wstrb(axi_nvme_cq.wstrb),
     .axi_nvme_cq_wvalid(axi_nvme_cq.wvalid),
-    {% if cnfg.en_nvme_card %}
-    .axi_card_mem_araddr(axi_card_mem.araddr),
-    .axi_card_mem_arburst(axi_card_mem.arburst),
-    .axi_card_mem_arcache(axi_card_mem.arcache),
-    .axi_card_mem_arid(axi_card_mem.arid),
-    .axi_card_mem_arlen(axi_card_mem.arlen),
-    .axi_card_mem_arlock(axi_card_mem.arlock),
-    .axi_card_mem_arprot(axi_card_mem.arprot),
-    .axi_card_mem_arqos(axi_card_mem.arqos),
-    .axi_card_mem_arregion(axi_card_mem.arregion),
-    .axi_card_mem_arready(axi_card_mem.arready),
-    .axi_card_mem_arsize(axi_card_mem.arsize),
-    .axi_card_mem_arvalid(axi_card_mem.arvalid),
-    .axi_card_mem_awaddr(axi_card_mem.awaddr),
-    .axi_card_mem_awburst(axi_card_mem.awburst),
-    .axi_card_mem_awcache(axi_card_mem.awcache),
-    .axi_card_mem_awid(axi_card_mem.awid),
-    .axi_card_mem_awlen(axi_card_mem.awlen),
-    .axi_card_mem_awlock(axi_card_mem.awlock),
-    .axi_card_mem_awprot(axi_card_mem.awprot),
-    .axi_card_mem_awqos(axi_card_mem.awqos),
-    .axi_card_mem_awregion(axi_card_mem.awregion),
-    .axi_card_mem_awready(axi_card_mem.awready),
-    .axi_card_mem_awsize(axi_card_mem.awsize),
-    .axi_card_mem_awvalid(axi_card_mem.awvalid),
-    .axi_card_mem_bid(axi_card_mem.bid),
-    .axi_card_mem_bready(axi_card_mem.bready),
-    .axi_card_mem_bresp(axi_card_mem.bresp),
-    .axi_card_mem_bvalid(axi_card_mem.bvalid),
-    .axi_card_mem_rdata(axi_card_mem.rdata),
-    .axi_card_mem_rid(axi_card_mem.rid),
-    .axi_card_mem_rlast(axi_card_mem.rlast),
-    .axi_card_mem_rready(axi_card_mem.rready),
-    .axi_card_mem_rresp(axi_card_mem.rresp),
-    .axi_card_mem_rvalid(axi_card_mem.rvalid),
-    .axi_card_mem_wdata(axi_card_mem.wdata),
-    .axi_card_mem_wlast(axi_card_mem.wlast),
-    .axi_card_mem_wready(axi_card_mem.wready),
-    .axi_card_mem_wstrb(axi_card_mem.wstrb),
-    .axi_card_mem_wvalid(axi_card_mem.wvalid),
-    {% endif %}
 {% endif %}
 
 {% if cnfg.fpga_arch == 'versal' and not cnfg.en_pr %}

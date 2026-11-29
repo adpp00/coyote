@@ -80,7 +80,7 @@ Non-throwing query used to discover whether a given `(BDF, NSID)` pair is alread
   ```
 - Use a scratch SSD: the write benchmark overwrites the reserved LBA range, which starts at LBA 0 of the namespace for the first claim.
 - Host-connected SSDs exchange commands, completions and card-memory data with the FPGA by PCIe peer-to-peer, so the IOMMU must be off or in passthrough mode.
-- With a host-connected SSD on the U55C/U280, buffers in HBM (`--fpga-mem`) need a static layer rebuilt with `-DBUILD_STATIC=1 -DBUILD_SHELL=0`; with the pre-routed static layer checkpoint, every command fails with local error 3. On the V80, a host-connected SSD works with host-memory buffers only, and a PL-connected SSD always needs a rebuilt static layer.
+- Buffers in HBM (`--fpga-mem`) need a static layer rebuilt with `-DBUILD_STATIC=1 -DBUILD_SHELL=0`; with the pre-routed static layer checkpoint, every command fails with local error 3. A PL-connected SSD (V80) always needs a rebuilt static layer.
 - On the V80, a buffer has to fit in one card memory block, so `--total` must be smaller than 256 MB.
 
 ### Command line parameters

@@ -327,7 +327,8 @@ proc cr_bd_design_ctrl { parentCell } {
   }
 
   if {$cnfg(en_nvme_host) eq 1} {
-    foreach {nvme_off nvme_port} [list 0 axi_nvme_prp 1 axi_nvme_sq 2 axi_nvme_cq] {
+    set nvme_master_list [list 0 axi_nvme_prp 1 axi_nvme_sq 2 axi_nvme_cq]
+    foreach {nvme_off nvme_port} $nvme_master_list {
       set j [expr {$nvme_mi_base + $nvme_off}]
       set cmd [format "connect_bd_intf_net -intf_net axi_interconnect_0_M%02d_AXI \[get_bd_intf_pins axi_interconnect_0/M%02d_AXI] \[get_bd_intf_ports %s]" $j $j $nvme_port]
       eval $cmd

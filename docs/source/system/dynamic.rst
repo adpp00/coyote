@@ -128,7 +128,7 @@ The SSD sits in a PCIe slot of the host and must not be bound to any kernel driv
 The SSD reads commands from and writes completions to the FPGA, and moves the data of buffers in card memory, with PCIe peer-to-peer transactions, so the host must allow peer-to-peer traffic, with the IOMMU off or in passthrough mode.
 The pre-routed static layer checkpoint has a 256 MB shell BAR, which only allows buffers in host memory.
 On the U55C/U280, the shell can map card memory into a 16 GB shell BAR for buffers in card memory; this requires rebuilding the static layer with ``-DBUILD_STATIC=1 -DBUILD_SHELL=0``.
-On the V80, host-connected SSDs use buffers in host memory only.
+On the V80, the shell maps card memory into a 32 GB BAR4, which requires the rebuilt static layer, ``HBM_IMPL = unified`` and ``ACLK_F`` (and ``NCLK_F``, ``UCLK_F`` when enabled) equal to ``SCLK_F``. The SSD reaches the first 31.75 GB of HBM, through ``NVME_NUM_MEM_CHAN`` HBM channels.
 
 **PL-connected SSDs (NVME_TYPE = PL)**
 On the V80, the SSD can be connected to an MCIO port, with the FPGA acting as the PCIe root complex.

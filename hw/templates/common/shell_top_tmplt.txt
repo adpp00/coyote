@@ -494,6 +494,46 @@ module shell_top (
     `AXI_ASSIGN_S2I(s_axi_debug_hub, s_axi_debug_hub)
     {% endif %}
 
+{% if cnfg.en_nvme_host and cnfg.en_nvme_card %}
+    // NVMe card window split (axi_main is on xclk)
+    AXI4 s_axi_main_r ();
+    AXI4 axi_main_ctrl ();
+    {% if cnfg.fpga_arch == 'ultrascale_plus' %}
+    AXI4 axi_nvme_card_x ();
+    {% endif %}
+
+    axi_reg_array #(.N_STAGES(1)) inst_main_reg (
+        .aclk(xclk),
+        .aresetn(xresetn),
+        .s_axi(s_axi_main),
+        .m_axi(s_axi_main_r)
+    );
+
+    nvme_card_split inst_nvme_card_split (
+        .aclk(xclk),
+        .aresetn(xresetn),
+        .s_axi(s_axi_main_r),
+        .m_axi_ctrl(axi_main_ctrl),
+    {% if cnfg.fpga_arch == 'ultrascale_plus' %}
+        .m_axi_card(axi_nvme_card_x)
+    );
+
+    // Card window to aclk
+    nvme_card_ccross inst_nvme_card_ccross (
+        .xclk(xclk),
+        .xresetn(xresetn),
+        .aclk(aclk),
+        .aresetn(aresetn),
+        .s_axi(axi_nvme_card_x),
+        .m_axi(axi_nvme_card_mem)
+    );
+    {% else %}
+        // aclk is xclk (cmake)
+        .m_axi_card(axi_nvme_card_mem)
+    );
+    {% endif %}
+
+{% endif %}
     shell_ctrl_cc inst_shell_ctrl_cc (
         .xclk(xclk),
         .xresetn(xresetn),
@@ -510,16 +550,17 @@ module shell_top (
         .axi_debug_hub(s_axi_debug_hub),
         {% endif %}
 
+{% if cnfg.en_nvme_host and cnfg.en_nvme_card %}
+        .axi_main(axi_main_ctrl),
+{% else %}
         .axi_main(s_axi_main),
+{% endif %}
         .axi_cnfg(axi_cnfg),
         .axi_ctrl(axi_ctrl),
 {% if cnfg.en_nvme_host %}
         .axi_nvme_prp(axi_nvme_prp),
         .axi_nvme_sq(axi_nvme_sq),
         .axi_nvme_cq(axi_nvme_cq),
-    {% if cnfg.en_nvme_card %}
-        .axi_card_mem(axi_nvme_card_mem),
-    {% endif %}
 {% endif %}
         .axim_ctrl(axim_ctrl) 
     );
@@ -1355,7 +1396,21 @@ module shell_top (
     
     AXI4 #(.AXI4_DATA_BITS(AXI_DDR_BITS)) axi_mem [N_MEM_CHAN] ();
 
-{% if cnfg.en_nvme_card %}
+{% if cnfg.en_nvme_card and cnfg.nvme_num_mem_chan > 1 %}
+    // NVMe card memory channels
+    AXI4 #(.AXI4_DATA_BITS(AXI_DDR_BITS)) axi_nvme_mem [NVME_NUM_MEM_CHAN] ();
+
+    axi_stripe_nvme_multi #(.N_STAGES(N_REG_DYN_CARD_S0), .N_CHAN(NVME_NUM_MEM_CHAN)) inst_strp_nvme_card (
+        .aclk(aclk),
+        .aresetn(aresetn),
+        .s_axi(axi_nvme_card_mem),
+        .m_axi(axi_nvme_mem)
+    );
+
+{% for i in range(0, cnfg.nvme_num_mem_chan) %}
+    `AXI_ASSIGN(axi_nvme_mem[{{ i }}], axi_mem[N_MEM_CHAN-NVME_NUM_MEM_CHAN+{{ i }}])
+{% endfor %}
+{% elif cnfg.en_nvme_card %}
     // Keep the same HBM address mapping as Coyote's other memory paths while
     // using NVMe-safe AXI fragment and response bookkeeping.
     axi_stripe_nvme inst_strp_nvme_card (
